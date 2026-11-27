@@ -1,0 +1,23 @@
+{
+  "brokerage_name": "Example Realty Group",
+  "items": [
+    {
+      "item_id": "BK-01",
+      "owner": "team",
+      "file": "team_logo.png",
+      "approved": true
+    },
+    {
+      "item_id": "BK-02",
+      "owner": "brokerage",
+      "file": "brokerage_logo.png",
+      "approved": true
+    },
+    {
+      "item_id": "BK-03",
+      "owner": "team",
+      "file": "old_team_logo_UNAPPROVED.png",
+      "approved": false
+    }
+  ]
+}
