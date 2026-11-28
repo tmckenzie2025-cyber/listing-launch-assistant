@@ -33,6 +33,10 @@ def fake_reader_for(n):
             ("mls_number", truth["mls"], "MLS #", False),
             ("list_price", truth["price"], "List Price", False),
             ("address", truth["address"], "Address", False),
+            ("city", truth["city"], "City", False),
+            ("property_type", truth["type"], "Property Type", False),
+            ("living_area_sqft", truth["sqft"], "Living Area (sqft)", False),
+            ("listing_agent", f"Test Agent {truth['id']}", "Listing Agent", False),
             ("bedrooms", truth["beds"], "Bedrooms", False),
             ("bathrooms", truth["baths"], "Bathrooms", False),
             ("listing_brokerage", "" if truth.get("no_brokerage") else BROKERAGE, "Listing Brokerage", False),
@@ -71,7 +75,7 @@ def test_facts_arrive_as_candidates_with_source(env):
     lid = register(env, 1)
     extractor.extract(conn, lid, "Agent A", reader=fake_reader_for(1))
     facts = fact_store.facts_for_review(conn, lid, "Agent A")
-    assert len(facts) == 8
+    assert len(facts) == 12
     assert all(f["status"] == "Candidate" and f["source_ref"] for f in facts)
     price = next(f for f in facts if f["field"] == "list_price")
     assert price["value"] == "$389,900" and price["source_ref"] == "List Price"
@@ -92,7 +96,7 @@ def test_candidates_are_never_usable(env):
     fact_store.confirm_fact(conn, facts[-1]["fact_id"], "Agent A")
     fact_store.refresh_listing_status(conn, lid, "Agent A")
     assert fact_store.facts_ready(conn, lid)
-    assert len(fact_store.usable_facts(conn, lid)) == 8
+    assert len(fact_store.usable_facts(conn, lid)) == 12
     assert status(conn, lid) == "Marketing in progress"
 
 
@@ -192,7 +196,7 @@ def test_ten_forced_failures_lose_nothing(env):
         fact_store.confirm_fact(conn, f["fact_id"], "Agent A")
     for _ in range(10):
         extractor.extract(conn, lid, "Agent A", reader=failing_reader([]))
-    assert len(fact_store.usable_facts(conn, lid)) == 8
+    assert len(fact_store.usable_facts(conn, lid)) == 12
 
 
 # NFR-09: another agent cannot see or decide facts on someone else's listing

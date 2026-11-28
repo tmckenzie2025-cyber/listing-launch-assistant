@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 
 load_dotenv(ROOT / ".env")  # API key stays in .env, which git ignores
 
-from app import audit, extractor, fact_store, intake, listing_store
+from app import audit, extractor, fact_store, intake, listing_store, renderer
 from app.db import connect
 
 DB_PATH = ROOT / "data" / "lla.db"
@@ -140,6 +140,25 @@ if facts:
             st.error(str(err))
     if fact_store.facts_ready(conn, choice):
         st.success("Every fact is decided. This listing is ready for marketing.")
+
+# --- Graphics -----------------------------------------------------------------
+st.header("4. Graphics")
+outputs = renderer.outputs_for_listing(conn, choice, agent)
+if not fact_store.facts_ready(conn, choice):
+    st.caption("Graphics can be built once every fact is decided at Gate 1.")
+elif not outputs:
+    if st.button("Build Facebook and Instagram graphics"):
+        renderer.render_listing(conn, STORE_DIR, choice, agent, brand_kit=ROOT / "data" / "synthetic" / "brand_kit")
+        st.rerun()
+for column, out in zip(st.columns(max(len(outputs), 1)), outputs):
+    with column:
+        st.subheader(out["platform"].title())
+        st.write(f"**Status:** {out['status']}  |  **Template:** {out['template']}")
+        if out["status"] == "Blocked":
+            st.error(out["block_reason"])
+        else:
+            st.image(out["rendered_path"])
+            st.text_area("Caption", out["caption"], key=f"cap_{out['output_id']}", disabled=True)
 
 st.subheader("Audit log")
 st.dataframe(

@@ -48,6 +48,22 @@ CREATE TABLE IF NOT EXISTS facts (
     created_at      TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS outputs (
+    output_id      TEXT PRIMARY KEY,
+    listing_id     TEXT NOT NULL REFERENCES listings(listing_id),
+    platform       TEXT NOT NULL,
+    version        INTEGER NOT NULL DEFAULT 1,
+    template       TEXT NOT NULL,   -- the fixed template acts as the layout plan
+    photo_file_id  TEXT,
+    fact_ids       TEXT NOT NULL,   -- JSON list of the facts this output uses
+    headline       TEXT NOT NULL,
+    caption        TEXT NOT NULL,
+    rendered_path  TEXT,
+    status         TEXT NOT NULL,
+    block_reason   TEXT,
+    created_at     TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
     entry_id  INTEGER PRIMARY KEY AUTOINCREMENT,
     who       TEXT NOT NULL,

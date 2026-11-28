@@ -215,7 +215,7 @@ def make_logo(path, text, color):
     img = Image.new("RGBA", (400, 120), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([0, 0, 399, 119], radius=20, fill=color)
-    d.text((20, 50), text, fill="white")
+    d.text((24, 42), text, fill="white", font=ImageFont.load_default(size=32))
     img.save(path)
 
 
