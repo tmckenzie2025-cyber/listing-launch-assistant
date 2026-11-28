@@ -33,6 +33,21 @@ CREATE TABLE IF NOT EXISTS source_files (
     uploaded_at  TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS facts (
+    fact_id         TEXT PRIMARY KEY,
+    listing_id      TEXT NOT NULL REFERENCES listings(listing_id),
+    field           TEXT NOT NULL,
+    value           TEXT NOT NULL,
+    source_ref      TEXT NOT NULL,   -- the label on the MLS sheet this value came from
+    confidence      TEXT NOT NULL CHECK (confidence IN ('high', 'low')),
+    status          TEXT NOT NULL CHECK (status IN ('Candidate', 'Confirmed', 'Corrected')),
+    original_value  TEXT,            -- kept when the agent corrects a value
+    agent_only      INTEGER NOT NULL DEFAULT 0,
+    decided_by      TEXT,
+    decided_at      TEXT,
+    created_at      TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
     entry_id  INTEGER PRIMARY KEY AUTOINCREMENT,
     who       TEXT NOT NULL,

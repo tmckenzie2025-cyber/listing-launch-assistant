@@ -16,11 +16,12 @@ def record(conn, who, action, record_id, before=None, after=None):
 
 
 def entries_for_listing(conn, listing_id):
-    """Every entry about one listing or any of its files, oldest first."""
+    """Every entry about one listing, its files, or its facts, oldest first."""
     return conn.execute(
         """SELECT * FROM audit_log
            WHERE record = ?
               OR record IN (SELECT file_id FROM source_files WHERE listing_id = ?)
+              OR record IN (SELECT fact_id FROM facts WHERE listing_id = ?)
            ORDER BY entry_id""",
-        (listing_id, listing_id),
+        (listing_id, listing_id, listing_id),
     ).fetchall()

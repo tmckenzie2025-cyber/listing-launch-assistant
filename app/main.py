@@ -11,8 +11,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))  # lets `streamlit run app/main.py` find the app package
 
 import streamlit as st
+from dotenv import load_dotenv
 
-from app import audit, intake, listing_store
+load_dotenv(ROOT / ".env")  # API key stays in .env, which git ignores
+
+from app import audit, extractor, fact_store, intake, listing_store
 from app.db import connect
 
 DB_PATH = ROOT / "data" / "lla.db"
@@ -80,6 +83,63 @@ st.dataframe(
     } for f in listing_store.list_files(conn, choice, agent)],
     hide_index=True, width="stretch",
 )
+
+# --- Gate 1: facts -----------------------------------------------------------
+st.header("3. Facts (Gate 1)")
+st.caption("The AI proposes facts. Nothing is used until you confirm or correct every one.")
+facts = fact_store.facts_for_review(conn, choice, agent)
+
+if listing["status"] in ("Uploaded", "Needs attention"):
+    if st.button("Extract facts with AI"):
+        with st.spinner("Reading the MLS sheet..."):
+            message = extractor.extract(conn, choice, agent)
+        st.session_state["extract_message"] = message
+        st.rerun()
+if "extract_message" in st.session_state:
+    st.info(st.session_state.pop("extract_message"))
+
+for field in fact_store.missing_required(conn, choice) if facts else []:
+    label = fact_store.REQUIRED[field]
+    st.error(f"Required fact missing from the sheet: {label}. The listing is Blocked until you add it.")
+    with st.form(f"add_{field}"):
+        value = st.text_input(f"Add {label}")
+        if st.form_submit_button(f"Add {label}"):
+            try:
+                fact_store.add_missing_fact(conn, choice, agent, field, value)
+                fact_store.refresh_listing_status(conn, choice, agent)
+                st.rerun()
+            except ValueError as err:
+                st.error(str(err))
+
+if facts:
+    table = [{
+        "fact_id": f["fact_id"],
+        "Field": f["field"],
+        "Value": f["value"],
+        "Source on sheet": f["source_ref"],
+        "Confidence": "LOW, check first" if f["confidence"] == "low" else "high",
+        "Agent only": "Yes" if f["agent_only"] else "",
+        "Status": f["status"],
+        "Confirm": f["status"] != "Candidate",
+    } for f in facts]
+    edited = st.data_editor(
+        table, hide_index=True, width="stretch", key=f"gate1_{choice}",
+        column_config={"fact_id": None},
+        disabled=["Field", "Source on sheet", "Confidence", "Agent only", "Status"],
+    )
+    if st.button("Save decisions"):
+        try:
+            for before, after in zip(table, edited):
+                if after["Value"] != before["Value"]:
+                    fact_store.correct_fact(conn, before["fact_id"], agent, after["Value"])
+                elif after["Confirm"] and before["Status"] == "Candidate":
+                    fact_store.confirm_fact(conn, before["fact_id"], agent)
+            fact_store.refresh_listing_status(conn, choice, agent)
+            st.rerun()
+        except ValueError as err:
+            st.error(str(err))
+    if fact_store.facts_ready(conn, choice):
+        st.success("Every fact is decided. This listing is ready for marketing.")
 
 st.subheader("Audit log")
 st.dataframe(
