@@ -1,0 +1,68 @@
+"""Database setup: the tables behind Intake, the Listing Store, and the Audit Log.
+
+SQLite is used because it ships with Python and needs no server.
+Design reference: Solution Design Report 7.2 (components) and 7.3 (records).
+"""
+
+import sqlite3
+from datetime import datetime, timezone
+
+LISTING_STATUSES = (
+    "Uploaded", "Facts in review", "Marketing in progress", "Marketing complete",
+    "Needs attention", "Blocked",
+)
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS listings (
+    listing_id  TEXT PRIMARY KEY,
+    agent       TEXT NOT NULL,
+    go_live     TEXT NOT NULL,
+    mls_number  TEXT,             -- filled in later from confirmed facts
+    address     TEXT,             -- filled in later from confirmed facts
+    status      TEXT NOT NULL,
+    created_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS source_files (
+    file_id      TEXT PRIMARY KEY,
+    listing_id   TEXT NOT NULL REFERENCES listings(listing_id),
+    file_type    TEXT NOT NULL CHECK (file_type IN ('mls_sheet', 'photo')),
+    file_name    TEXT NOT NULL,
+    stored_path  TEXT NOT NULL,
+    fingerprint  TEXT NOT NULL,
+    uploaded_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+    entry_id  INTEGER PRIMARY KEY AUTOINCREMENT,
+    who       TEXT NOT NULL,
+    action    TEXT NOT NULL,
+    record    TEXT NOT NULL,
+    before    TEXT,
+    after     TEXT,
+    at        TEXT NOT NULL
+);
+
+-- Control: the audit log is append-only. The database itself refuses edits and deletes.
+CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit_log
+BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit_log
+BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
+
+-- Control: a source file record never changes after registration (7.2, Intake).
+CREATE TRIGGER IF NOT EXISTS source_files_no_update BEFORE UPDATE ON source_files
+BEGIN SELECT RAISE(ABORT, 'source files are never changed after registration'); END;
+"""
+
+
+def connect(db_path):
+    """Open the database and make sure every table and control exists."""
+    conn = sqlite3.connect(db_path, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    conn.executescript(SCHEMA)
+    return conn
+
+
+def now():
+    """Current time in UTC, as text, for every timestamp in the system."""
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")

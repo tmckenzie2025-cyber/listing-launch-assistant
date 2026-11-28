@@ -1,0 +1,9 @@
+[project]
+name = "listing-launch-assistant"
+version = "0.1.0"
+description = "AI-assisted listing launch marketing prototype for real estate agents (CEN4010 Final Project)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
