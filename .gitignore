@@ -226,3 +226,4 @@ __marimo__/
 data/lla.db
 data/store/
 .DS_Store
+docs/EVIDENCE_offline.md

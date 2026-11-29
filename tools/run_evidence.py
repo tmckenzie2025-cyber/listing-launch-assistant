@@ -4,7 +4,8 @@ Run from the repo root:
     python tools/run_evidence.py            # real AI for extraction (needs ANTHROPIC_API_KEY in .env)
     python tools/run_evidence.py --offline  # stand-in AI, free, same result every run
 
-Writes docs/EVIDENCE.md and sample graphics in docs/images/.
+A live run writes docs/EVIDENCE.md and sample graphics in docs/images/.
+An offline run writes docs/EVIDENCE_offline.md only, so it never replaces live evidence.
 Uses a temporary database, so the app's own data is never touched.
 Seeded-error and forced-failure tests always use the stand-in AI: they test the
 checker and the retry rule, not the model.
@@ -301,7 +302,9 @@ def write_report(mode, sheets, trace, seeds, failures):
           "![Sheet 1 Instagram](images/sheet01_instagram.png)", "",
           "Sheet 8 caption, Blocked by `no_agent_only_content`:", "",
           f"> {sheets[8]['outputs'][0]['caption'] if sheets[8]['outputs'] else '(no output)'}", ""]
-    (DOCS / "EVIDENCE.md").write_text("\n".join(L))
+    name = "EVIDENCE.md" if mode == "live" else "EVIDENCE_offline.md"
+    (DOCS / name).write_text("\n".join(L))
+    return DOCS / name
 
 
 def main():
@@ -330,12 +333,13 @@ def main():
     seeds = seeded_errors(conn, store)
     failures = forced_failures(conn, store)
 
-    (DOCS / "images").mkdir(parents=True, exist_ok=True)
-    for o in sheets[1]["outputs"]:
-        if o["path"]:
-            shutil.copy(o["path"], DOCS / "images" / f"sheet01_{o['platform']}.png")
-    write_report(mode, sheets, trace, seeds, failures)
-    print(f"Done. Wrote {DOCS / 'EVIDENCE.md'} ({sum(r['ok'] for r in sheets.values())} of 10 sheets as expected).")
+    if mode == "live":  # sample graphics in the docs come from the live run only
+        (DOCS / "images").mkdir(parents=True, exist_ok=True)
+        for o in sheets[1]["outputs"]:
+            if o["path"]:
+                shutil.copy(o["path"], DOCS / "images" / f"sheet01_{o['platform']}.png")
+    report = write_report(mode, sheets, trace, seeds, failures)
+    print(f"Done. Wrote {report} ({sum(r['ok'] for r in sheets.values())} of 10 sheets as expected).")
 
 
 if __name__ == "__main__":
