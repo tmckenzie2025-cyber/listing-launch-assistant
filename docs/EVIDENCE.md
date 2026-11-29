@@ -19,7 +19,7 @@
 | AI failure (NFR-13) | Retry once, then Needs attention; no confirmed work lost | 10 forced failures, 20 calls, status Needs attention; confirmed facts 12 before, 12 after | PASS |
 | Revision (FR-17) | Old versions Superseded | Not in prototype scope (deferred) | N/A |
 | Timing (FR-16) | Warning only on the early post | Not in prototype scope (deferred) | N/A |
-| Time saved (NFR-02) | Under 20 minutes, upload to approved package, two platforms | Timed by the author by hand; see the table below | See below |
+| Time saved (NFR-02) | Under 20 minutes, upload to approved package, two platforms | Not validated: synthetic data cannot give a meaningful agent time (see below) | Not validated |
 
 ## Every sheet, end to end
 
@@ -56,17 +56,13 @@
 - Fact extraction: 4.3 to 5.8 seconds per sheet (target 30 seconds)
 - Build and check both graphics: 0.1 seconds at most (target 2 minutes)
 
-## Time saved (NFR-02), timed by the author
+## Time saved (NFR-02): not validated
 
-Upload to downloaded package, Facebook and Instagram, in the running app.
+No time-saved number is reported. Timing the author on synthetic listings would measure how fast the developer uses the app, not how much time a real agent saves.
 
-| Listing | Sheet | Minutes | Under 20? |
-|---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
+What was measured: the system's own time, above. Fact extraction takes seconds and building and checking both graphics takes under a second, so nearly all remaining time is the agent's review at Gate 1 and Gate 2.
+
+Planned test (future work): a listing agent from the stakeholder team runs one real listing, with authorized data and photos, from upload to approved Facebook and Instagram package, timed against the current three to five hours. Pass condition: under 20 minutes.
 
 ## Sample outputs
 

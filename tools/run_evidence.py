@@ -251,7 +251,7 @@ def write_report(mode, sheets, trace, seeds, failures):
         "| Revision (FR-17) | Old versions Superseded | Not in prototype scope (deferred) | N/A |",
         "| Timing (FR-16) | Warning only on the early post | Not in prototype scope (deferred) | N/A |",
         "| Time saved (NFR-02) | Under 20 minutes, upload to approved package, two platforms | "
-        "Timed by the author by hand; see the table below | See below |",
+        "Not validated: synthetic data cannot give a meaningful agent time (see below) | Not validated |",
         "",
         "## Every sheet, end to end",
         "",
@@ -286,10 +286,15 @@ def write_report(mode, sheets, trace, seeds, failures):
           f"- Build and check both graphics: "
           f"{max(r['render_seconds'] for r in sheets.values() if r['render_seconds']):.1f} seconds at most "
           f"(target 2 minutes)",
-          "", "## Time saved (NFR-02), timed by the author", "",
-          "Upload to downloaded package, Facebook and Instagram, in the running app.", "",
-          "| Listing | Sheet | Minutes | Under 20? |", "|---|---|---|---|",
-          "| 1 | | | |", "| 2 | | | |", "| 3 | | | |", "| 4 | | | |", "| 5 | | | |", "",
+          "", "## Time saved (NFR-02): not validated", "",
+          "No time-saved number is reported. Timing the author on synthetic listings would measure how fast "
+          "the developer uses the app, not how much time a real agent saves.", "",
+          "What was measured: the system's own time, above. Fact extraction takes seconds and building and "
+          "checking both graphics takes under a second, so nearly all remaining time is the agent's review "
+          "at Gate 1 and Gate 2.", "",
+          "Planned test (future work): a listing agent from the stakeholder team runs one real listing, with "
+          "authorized data and photos, from upload to approved Facebook and Instagram package, timed against "
+          "the current three to five hours. Pass condition: under 20 minutes.", "",
           "## Sample outputs", "",
           "Sheet 1 Facebook and Instagram, both passing all 8 checks:", "",
           "![Sheet 1 Facebook](images/sheet01_facebook.png)", "",
