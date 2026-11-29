@@ -16,7 +16,12 @@ from pypdf import PdfReader
 
 from app import audit, fact_store, listing_store
 
-MODEL = os.getenv("LLA_MODEL", "claude-sonnet-5-5")
+DEFAULT_MODEL = "claude-sonnet-5-5"
+
+
+def current_model():
+    """The model to use, read from LLA_MODEL each time so a setting in .env always applies."""
+    return os.getenv("LLA_MODEL", DEFAULT_MODEL)
 PROMPT_VERSION = "extract-v2"  # v2: no forced tool choice (not supported by the model)
 
 PROMPT = """You read one real estate MLS listing sheet and report the facts printed on it.
@@ -75,7 +80,7 @@ def anthropic_reader(pdf_bytes):
     client = anthropic.Anthropic(timeout=60, max_retries=0)  # our own retry rule applies
     try:
         response = client.messages.create(
-            model=MODEL,
+            model=current_model(),
             max_tokens=2000,
             tools=[TOOL],
             messages=[{
@@ -141,7 +146,8 @@ def extract(conn, listing_id, agent, reader=anthropic_reader):
     sheet = conn.execute(
         "SELECT * FROM source_files WHERE listing_id = ? AND file_type = 'mls_sheet'", (listing_id,)
     ).fetchone()
-    pdf_bytes = open(sheet["stored_path"], "rb").read()
+    with open(sheet["stored_path"], "rb") as f:
+        pdf_bytes = f.read()
     text = sheet_text(pdf_bytes)
 
     if not text.strip():  # unreadable sheet (7.6): nothing is extracted
@@ -169,7 +175,7 @@ def extract(conn, listing_id, agent, reader=anthropic_reader):
         rejected_count = len(rejected) + checked.count(None)
         audit.record(
             conn, "Fact Extractor", "extract facts", listing_id,
-            after=f"{len(accepted)} proposed, {rejected_count} rejected; model={MODEL}; prompt={PROMPT_VERSION}",
+            after=f"{len(accepted)} proposed, {rejected_count} rejected; model={current_model()}; prompt={PROMPT_VERSION}",
         )
     fact_store.refresh_listing_status(conn, listing_id, "Fact Extractor")
     return f"{len(accepted)} facts proposed for review. {rejected_count} rejected for having no source on the sheet."

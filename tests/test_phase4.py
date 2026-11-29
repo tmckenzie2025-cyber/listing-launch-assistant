@@ -99,7 +99,8 @@ def test_altered_photo_is_blocked(env):
     conn, _ = env
     lid = rendered(env)
     path = outputs(conn, lid)["facebook"]["rendered_path"]
-    img = Image.open(path)
+    with Image.open(path) as opened:
+        img = opened.convert("RGB")
     img.putpixel((10, 10), (255, 0, 0))
     img.save(path)
     checker.check_listing(conn, lid, "Agent A")
@@ -191,3 +192,24 @@ def test_reading_grade_flags_wordy_captions(env):
     seed(conn, lid, "facebook", caption=wordy)
     checker.check_listing(conn, lid, "Agent A")
     assert ("readable_length", "soft") in failed(conn, outputs(conn, lid)["facebook"]["output_id"])
+
+
+# NFR-05: "next to" counts in either order, and with a short word like "of" between
+@pytest.mark.parametrize("caption, ok", [
+    ("Offered at $389,900. Listed by Test Agent 1, Example Realty Group.", True),
+    ("Offered at $389,900. Example Realty Group | Test Agent 1", True),
+    ("Offered at $389,900. Test Agent 1 of Example Realty Group.", True),
+    ("Offered at $389,900. Test Agent 1. Call today about this home. Example Realty Group.", False),
+])
+def test_brokerage_next_to_agent_either_order(caption, ok):
+    out = {"caption": caption, "graphic_text": caption}
+    ctx = {"brokerage": "Example Realty Group", "agent": "Test Agent 1"}
+    assert checker.brokerage_next_to_agent(out, {"listing_agent": "Test Agent 1"}, ctx)[0] is ok
+
+
+# NFR-09: another agent cannot record a download on someone else's listing
+def test_other_agent_cannot_record_download(env):
+    conn, _ = env
+    lid = rendered(env)
+    with pytest.raises(PermissionError):
+        checker.record_download(conn, lid, "Agent B")

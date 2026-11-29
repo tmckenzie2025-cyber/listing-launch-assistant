@@ -225,7 +225,7 @@ def write_report(mode, sheets, trace, seeds, failures):
         "",
         f"- **Run:** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         f"- **Extraction:** {'live model' if mode == 'live' else 'stand-in AI (offline)'}; "
-        f"model `{extractor.MODEL}`, prompt `{extractor.PROMPT_VERSION}`",
+        f"model `{extractor.current_model()}`, prompt `{extractor.PROMPT_VERSION}`",
         f"- **Code version:** commit `{git_commit()}`; Python {platform.python_version()}; pypdf {pypdf.__version__}",
         "- **Test data:** the 10 synthetic sheets, photos, and Brand Kit in `data/synthetic/` (see `TEST_CASES.md`)",
         "- **How the agent was simulated:** every candidate fact was confirmed as read; missing required facts were not added",

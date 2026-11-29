@@ -105,10 +105,10 @@ Open `.env` and paste your key after `ANTHROPIC_API_KEY=`. Git ignores `.env`, s
 ## Run the app
 
 ```bash
-streamlit run app/main.py
+python -m streamlit run app/main.py
 ```
 
-The app opens in your browser. Its local database and stored files go in `data/lla.db` and `data/store/`, which git ignores. To start fresh, delete both.
+Run it with the virtual environment active. `python -m streamlit` makes sure the app uses the packages installed in `.venv`, even if another copy of Streamlit is installed on your computer. The app opens in your browser. Its local database and stored files go in `data/lla.db` and `data/store/`, which git ignores. To start fresh, delete both.
 
 ### Demonstration path
 
@@ -124,10 +124,12 @@ The synthetic sheets in `data/synthetic/mls_sheets/` each test one behavior. Pho
 
 The full list is in [`data/synthetic/TEST_CASES.md`](data/synthetic/TEST_CASES.md).
 
+**Why no sheet shows the unsupported-claim path.** When a caption makes a claim that no confirmed fact backs up, such as "new roof," the agent can approve it only with a written reason, one of three named evidence sources, and a confirmation that the claim is accurate. None of the demonstration sheets triggers this, and that is by design: the fixed templates build every caption only from facts the agent already confirmed, so a caption cannot invent a claim. The check is in place for when an AI Layout Planner writes captions in a later version. Until then, it is proven with seeded errors: see the "Unsupported claim" rows in [`docs/EVIDENCE.md`](docs/EVIDENCE.md) and `test_unsupported_claim_needs_evidence_and_confirmation` in `tests/test_phase4.py`, which shows that approval is refused without all three parts.
+
 ## Test
 
 ```bash
-pytest --ignore=tests/test_live_extraction.py    # 48 tests, offline, free
+pytest --ignore=tests/test_live_extraction.py    # 54 tests, offline, free
 pytest tests/test_live_extraction.py -v -s       # 3 tests against the real model
 python tools/run_evidence.py --offline           # full evidence run with a stand-in AI, free
 python tools/run_evidence.py                     # full evidence run with the real model

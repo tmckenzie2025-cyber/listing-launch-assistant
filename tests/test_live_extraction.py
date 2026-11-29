@@ -24,7 +24,7 @@ def run(tmp_path, n):
     pdf = (DATA / f"sheet_{n:02d}.pdf").read_bytes()
     lid = intake.register_listing(conn, tmp_path / "store", "Agent A", "2026-12-01", (f"sheet_{n:02d}.pdf", pdf), [])
     message = extractor.extract(conn, lid, "Agent A")
-    print(f"\nsheet {n:02d}: {message} (model={extractor.MODEL}, prompt={extractor.PROMPT_VERSION})")
+    print(f"\nsheet {n:02d}: {message} (model={extractor.current_model()}, prompt={extractor.PROMPT_VERSION})")
     facts = {f["field"]: f for f in fact_store.facts_for_review(conn, lid, "Agent A")}
     return conn, lid, facts
 

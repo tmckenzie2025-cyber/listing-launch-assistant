@@ -81,7 +81,8 @@ def photo_problem(photos, template):
     """A reason this platform cannot be drawn, or None (7.6 photo problem)."""
     if len(photos) < MIN_PHOTOS:
         return f"Only {len(photos)} photos; at least {MIN_PHOTOS} are needed."
-    w, h = Image.open(photos[0]["stored_path"]).size
+    with Image.open(photos[0]["stored_path"]) as img:
+        w, h = img.size
     need_w, need_h = template["photo"]
     if w < need_w or h < need_h:
         return f"Main photo is {w}x{h}; this platform needs at least {need_w}x{need_h}."
@@ -98,7 +99,8 @@ def _fit(draw_ctx, text, size, max_width):
 def draw(template, photo_path, logo_paths, headline, details, place, agent_line):
     """Draw one graphic. The photo is only cropped and resized into its area."""
     canvas = Image.new("RGB", template["size"], BAND_COLOR)
-    photo = ImageOps.fit(Image.open(photo_path).convert("RGB"), template["photo"])
+    with Image.open(photo_path) as img:
+        photo = ImageOps.fit(img.convert("RGB"), template["photo"])
     canvas.paste(photo, (0, 0))
 
     d = ImageDraw.Draw(canvas)
@@ -119,7 +121,8 @@ def draw(template, photo_path, logo_paths, headline, details, place, agent_line)
     y = top + band * 0.12
     slot = (band * 0.76 - 10 * (len(logo_paths) - 1)) / max(len(logo_paths), 1)
     for logo_path in logo_paths:
-        logo = Image.open(logo_path).convert("RGBA")
+        with Image.open(logo_path) as img:
+            logo = img.convert("RGBA")
         logo.thumbnail((logo_column, slot))
         canvas.paste(logo, (width - 40 - logo.width, int(y)), logo)
         y += logo.height + 10

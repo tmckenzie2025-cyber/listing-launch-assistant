@@ -209,3 +209,11 @@ def test_other_agent_cannot_touch_facts(env):
         fact_store.facts_for_review(conn, lid, "Agent B")
     with pytest.raises(PermissionError):
         fact_store.confirm_fact(conn, fact_id, "Agent B")
+
+
+# NFR-12: the model setting is read when used, so a value from .env always applies
+def test_model_setting_is_read_when_used(monkeypatch):
+    monkeypatch.setenv("LLA_MODEL", "test-model-x")
+    assert extractor.current_model() == "test-model-x"
+    monkeypatch.delenv("LLA_MODEL")
+    assert extractor.current_model() == extractor.DEFAULT_MODEL

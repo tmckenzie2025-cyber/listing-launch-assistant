@@ -18,6 +18,12 @@ from test_phase2 import fake_reader_for
 DATA = Path("data/synthetic")
 
 
+def load(path):
+    """Open an image fully and close the file."""
+    with Image.open(path) as img:
+        return img.convert("RGB")
+
+
 @pytest.fixture
 def env(tmp_path):
     return connect(tmp_path / "test.db"), tmp_path / "store"
@@ -52,8 +58,8 @@ def test_facebook_and_instagram_are_rendered(env):
     lid = ready_listing(env, 1)
     renderer.render_listing(conn, store, lid, "Agent A")
     outs = {o["platform"]: o for o in renderer.outputs_for_listing(conn, lid, "Agent A")}
-    assert Image.open(outs["facebook"]["rendered_path"]).size == (1200, 630)
-    assert Image.open(outs["instagram"]["rendered_path"]).size == (1080, 1080)
+    assert load(outs["facebook"]["rendered_path"]).size == (1200, 630)
+    assert load(outs["instagram"]["rendered_path"]).size == (1080, 1080)
     assert all(o["status"] == "Rendered" for o in outs.values())
 
 
@@ -62,10 +68,10 @@ def test_photo_is_only_cropped_and_resized(env):
     conn, store = env
     lid = ready_listing(env, 1)
     renderer.render_listing(conn, store, lid, "Agent A")
-    original = Image.open(sorted((DATA / "photos" / "sheet_01").glob("*.jpg"))[0]).convert("RGB")
+    original = load(sorted((DATA / "photos" / "sheet_01").glob("*.jpg"))[0])
     for o in renderer.outputs_for_listing(conn, lid, "Agent A"):
         size = renderer.TEMPLATES[o["platform"]]["photo"]
-        drawn = Image.open(o["rendered_path"]).convert("RGB").crop((0, 0, *size))
+        drawn = load(o["rendered_path"]).crop((0, 0, *size))
         assert ImageChops.difference(drawn, ImageOps.fit(original, size)).getbbox() is None
 
 

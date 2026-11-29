@@ -93,7 +93,9 @@ def numbers_match(out, facts, ctx):
 
 def brokerage_next_to_agent(out, facts, ctx):
     brokerage, agent = ctx["brokerage"], facts.get("listing_agent", ctx["agent"])
-    near = re.escape(agent) + r"\W{1,6}" + re.escape(brokerage)
+    gap = r"\W{1,6}(?:(?:of|at|with)\W{1,3})?"  # punctuation, or a short word like "of"
+    a, b = re.escape(agent), re.escape(brokerage)
+    near = f"{a}{gap}{b}|{b}{gap}{a}"  # either order counts as next to
     ok = all(re.search(near, part) for part in (out["caption"], out["graphic_text"] or ""))
     return ok, "Brokerage name is next to the agent name." if ok else \
         f"'{brokerage}' must appear next to '{agent}' on the graphic and in the caption."
@@ -118,8 +120,10 @@ def photo_unaltered(out, facts, ctx):
     if photo is None or not listing_store.verify(photo["stored_path"], photo["fingerprint"]):
         return False, "The original photo is missing or no longer matches its fingerprint."
     size = renderer.TEMPLATES[out["platform"]]["photo"]
-    drawn = Image.open(out["rendered_path"]).convert("RGB").crop((0, 0, *size))
-    expected = ImageOps.fit(Image.open(photo["stored_path"]).convert("RGB"), size)
+    with Image.open(out["rendered_path"]) as img:
+        drawn = img.convert("RGB").crop((0, 0, *size))
+    with Image.open(photo["stored_path"]) as img:
+        expected = ImageOps.fit(img.convert("RGB"), size)
     same = ImageChops.difference(drawn, expected).getbbox() is None
     return same, "Photo is only cropped and resized." if same else "Photo pixels differ from the original."
 
@@ -282,6 +286,7 @@ def download_package(conn, listing_id, agent, record=True):
 
 def record_download(conn, listing_id, agent):
     """Log that the agent downloaded the approved package."""
+    listing_store.get_listing(conn, listing_id, agent)  # owner only (NFR-09)
     approved = conn.execute(
         "SELECT output_id FROM outputs WHERE listing_id = ? AND status = 'Approved'", (listing_id,)
     ).fetchall()

@@ -1,7 +1,11 @@
-"""Agent Workbench, Phase 1 screen: upload a listing and see what was saved.
+"""Agent Workbench: the Streamlit screen for the whole workflow.
 
-Run from the repo root:
-    streamlit run app/main.py
+Sections: 1 New listing (Intake), 2 My listings (files and fingerprints),
+3 Facts (Gate 1), 4 Graphics and Gate 2 (Rule Checker results, approve, reject,
+download), and the audit log.
+
+Run from the repo root, with the virtual environment active:
+    python -m streamlit run app/main.py
 """
 
 import sys
