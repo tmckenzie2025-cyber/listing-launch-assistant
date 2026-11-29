@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 
 load_dotenv(ROOT / ".env")  # API key stays in .env, which git ignores
 
-from app import audit, extractor, fact_store, intake, listing_store, renderer
+from app import audit, checker, extractor, fact_store, intake, listing_store, renderer
 from app.db import connect
 
 DB_PATH = ROOT / "data" / "lla.db"
@@ -141,24 +141,80 @@ if facts:
     if fact_store.facts_ready(conn, choice):
         st.success("Every fact is decided. This listing is ready for marketing.")
 
-# --- Graphics -----------------------------------------------------------------
-st.header("4. Graphics")
+# --- Graphics, Rule Checker, and Gate 2 -----------------------------------------
+BRAND_KIT = ROOT / "data" / "synthetic" / "brand_kit"
+st.header("4. Graphics and Gate 2")
+st.caption("Every graphic is checked. Hard failures are Blocked and cannot be approved. "
+           "The assistant never posts: you download approved graphics and post them yourself.")
 outputs = renderer.outputs_for_listing(conn, choice, agent)
 if not fact_store.facts_ready(conn, choice):
     st.caption("Graphics can be built once every fact is decided at Gate 1.")
 elif not outputs:
-    if st.button("Build Facebook and Instagram graphics"):
-        renderer.render_listing(conn, STORE_DIR, choice, agent, brand_kit=ROOT / "data" / "synthetic" / "brand_kit")
+    if st.button("Build and check Facebook and Instagram graphics"):
+        renderer.render_listing(conn, STORE_DIR, choice, agent, brand_kit=BRAND_KIT)
+        checker.check_listing(conn, choice, agent, brand_kit=BRAND_KIT)
         st.rerun()
+elif any(o["status"] == "Rendered" for o in outputs):
+    if st.button("Run checks"):
+        checker.check_listing(conn, choice, agent, brand_kit=BRAND_KIT)
+        st.rerun()
+
 for column, out in zip(st.columns(max(len(outputs), 1)), outputs):
     with column:
+        oid = out["output_id"]
         st.subheader(out["platform"].title())
         st.write(f"**Status:** {out['status']}  |  **Template:** {out['template']}")
+        if out["rendered_path"]:
+            st.image(out["rendered_path"])
+            st.text_area("Caption", out["caption"], key=f"cap_{oid}", disabled=True)
         if out["status"] == "Blocked":
             st.error(out["block_reason"])
-        else:
-            st.image(out["rendered_path"])
-            st.text_area("Caption", out["caption"], key=f"cap_{out['output_id']}", disabled=True)
+        elif out["status"] == "Approved":
+            st.success(f"Approved by {out['approved_by']} at {out['approved_at']} UTC")
+        elif out["status"] == "Rejected":
+            st.warning("Rejected. This graphic can never be downloaded.")
+
+        checks = checker.results(conn, oid)
+        if checks:
+            st.dataframe([{
+                "Check": r["check_name"], "Type": r["kind"],
+                "Result": "Pass" if r["passed"] else "FAIL", "Details": r["details"],
+            } for r in checks], hide_index=True, width="stretch")
+
+        if out["status"] == "In review":
+            flags = [r for r in checks if not r["passed"]]
+            overrides = {}
+            for r in flags:
+                st.warning(f"Soft flag: {r['check_name']}. {r['details']}")
+                entry = {"reason": st.text_input("Your reason for approving anyway", key=f"why_{oid}_{r['check_name']}")}
+                if r["check_name"] == "claims_supported":
+                    entry["evidence"] = st.selectbox("Evidence for the claim", ["(choose one)"] + checker.EVIDENCE_SOURCES,
+                                                     key=f"ev_{oid}")
+                    entry["confirmed"] = st.checkbox("I confirm this claim is accurate", key=f"ok_{oid}")
+                overrides[r["check_name"]] = entry
+            left, right = st.columns(2)
+            if left.button("Approve", key=f"approve_{oid}"):
+                try:
+                    checker.approve(conn, oid, agent, overrides)
+                    st.rerun()
+                except ValueError as err:
+                    st.error(str(err))
+            with right.popover("Reject"):
+                why = st.text_input("Reason", key=f"rej_{oid}")
+                if st.button("Confirm reject", key=f"reject_{oid}"):
+                    try:
+                        checker.reject(conn, oid, agent, why)
+                        st.rerun()
+                    except ValueError as err:
+                        st.error(str(err))
+
+if any(o["status"] == "Approved" for o in outputs):
+    st.download_button(
+        "Download approved package (graphics, captions, posting checklist)",
+        data=checker.download_package(conn, choice, agent, record=False),
+        file_name=f"{choice}_launch_package.zip", mime="application/zip",
+        on_click=checker.record_download, args=(conn, choice, agent),
+    )
 
 st.subheader("Audit log")
 st.dataframe(

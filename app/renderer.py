@@ -166,11 +166,14 @@ def render_listing(conn, store_dir, listing_id, agent, brand_kit=BRAND_KIT):
             status = "Blocked" if reason else "Rendered"
             conn.execute(
                 """INSERT INTO outputs (output_id, listing_id, platform, template, photo_file_id, fact_ids,
-                                        headline, caption, rendered_path, status, block_reason, created_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                        headline, caption, rendered_path, status, block_reason,
+                                        logo_ids, graphic_text, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (output_id, listing_id, platform, template["name"],
                  photos[0]["file_id"] if photos else None, json.dumps(fact_ids),
-                 headline, caption, str(path) if path else None, status, reason, now()),
+                 headline, caption, str(path) if path else None, status, reason,
+                 json.dumps([item_id for item_id, _ in logos]),
+                 "\n".join([headline, details, place, agent_line]), now()),
             )
             audit.record(conn, "Graphic Renderer", f"render {platform}", output_id,
                          after=f"{status}: {reason}" if reason else status)

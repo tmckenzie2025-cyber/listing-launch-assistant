@@ -61,7 +61,20 @@ CREATE TABLE IF NOT EXISTS outputs (
     rendered_path  TEXT,
     status         TEXT NOT NULL,
     block_reason   TEXT,
+    logo_ids       TEXT,            -- JSON list of Brand Kit items drawn on the graphic
+    graphic_text   TEXT,            -- every line of text drawn on the graphic
+    approved_by    TEXT,
+    approved_at    TEXT,
     created_at     TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS check_results (
+    output_id   TEXT NOT NULL REFERENCES outputs(output_id),
+    check_name  TEXT NOT NULL,
+    kind        TEXT NOT NULL CHECK (kind IN ('hard', 'soft')),
+    passed      INTEGER NOT NULL,
+    details     TEXT,
+    created_at  TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS audit_log (
@@ -86,11 +99,24 @@ BEGIN SELECT RAISE(ABORT, 'source files are never changed after registration'); 
 """
 
 
+# Columns added after a table was first created. A database made by an earlier
+# phase gets them added on open, so no one has to delete their data.
+ADDED_COLUMNS = {
+    "outputs": ["logo_ids TEXT", "graphic_text TEXT", "approved_by TEXT", "approved_at TEXT"],
+}
+
+
 def connect(db_path):
     """Open the database and make sure every table and control exists."""
     conn = sqlite3.connect(db_path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    for table, columns in ADDED_COLUMNS.items():
+        have = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
+        for column in columns:
+            if column.split()[0] not in have:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {column}")
+    conn.commit()
     return conn
 
 
