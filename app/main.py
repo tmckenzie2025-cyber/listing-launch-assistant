@@ -70,10 +70,12 @@ if not listings:
 
 choice = st.selectbox(
     "Listing", [row["listing_id"] for row in listings],
-    format_func=lambda lid: f"{lid}  |  {listing_store.get_listing(conn, lid, agent)['status']}",
+    format_func=lambda lid: (f"{lid}  |  {listing_store.display_name(conn, lid, agent)}  |  "
+                             f"{listing_store.get_listing(conn, lid, agent)['status']}"),
 )
 listing = listing_store.get_listing(conn, choice, agent)
-st.write(f"**Status:** {listing['status']}  |  **Go-live:** {listing['go_live']}  |  **Agent:** {listing['agent']}")
+st.write(f"**Status:** {listing['status']}  |  **Go-live:** {listing['go_live']}  |  **Agent:** {listing['agent']}"
+         f"  |  **Address:** {listing['address'] or 'after Gate 1'}  |  **MLS #:** {listing['mls_number'] or 'after Gate 1'}")
 
 st.subheader("Files")
 st.dataframe(

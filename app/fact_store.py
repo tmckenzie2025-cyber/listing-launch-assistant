@@ -154,6 +154,10 @@ def refresh_listing_status(conn, listing_id, who):
     """After Gate 1 decisions: Blocked if a required fact is missing,
     Marketing in progress once every fact is decided, otherwise Facts in review."""
     with conn:
+        # The listing's address and MLS number come only from usable facts (7.3)
+        usable = {f["field"]: f["value"] for f in usable_facts(conn, listing_id)}
+        conn.execute("UPDATE listings SET address = ?, mls_number = ? WHERE listing_id = ?",
+                     (usable.get("address"), usable.get("mls_number"), listing_id))
         if missing_required(conn, listing_id):
             set_status(conn, listing_id, who, "Blocked")
         elif facts_ready(conn, listing_id):

@@ -217,3 +217,21 @@ def test_model_setting_is_read_when_used(monkeypatch):
     assert extractor.current_model() == "test-model-x"
     monkeypatch.delenv("LLA_MODEL")
     assert extractor.current_model() == extractor.DEFAULT_MODEL
+
+
+# 7.3: the listing's address and MLS number come from confirmed facts, not from the AI's candidates
+def test_listing_address_filled_only_after_gate_1(env):
+    conn, _ = env
+    lid = register(env, 5)
+    extractor.extract(conn, lid, "Agent A", reader=fake_reader_for(5))
+    listing = listing_store.get_listing(conn, lid, "Agent A")
+    assert listing["address"] is None and listing["mls_number"] is None
+    assert listing_store.display_name(conn, lid, "Agent A") == "sheet_05.pdf"
+    for f in fact_store.facts_for_review(conn, lid, "Agent A"):
+        fact_store.confirm_fact(conn, f["fact_id"], "Agent A")
+    fact_store.refresh_listing_status(conn, lid, "Agent A")
+    listing = listing_store.get_listing(conn, lid, "Agent A")
+    assert (listing["address"], listing["mls_number"]) == ("512 Demo Pine Way", "TEST-0005")
+    assert listing_store.display_name(conn, lid, "Agent A") == "512 Demo Pine Way"
+    with pytest.raises(PermissionError):
+        listing_store.display_name(conn, lid, "Agent B")

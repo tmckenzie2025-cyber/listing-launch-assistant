@@ -47,6 +47,17 @@ def list_listings(conn, agent):
     ).fetchall()
 
 
+def display_name(conn, listing_id, agent):
+    """A name the agent recognizes: the confirmed address, or the MLS sheet's file name before that."""
+    listing = get_listing(conn, listing_id, agent)
+    if listing["address"]:
+        return listing["address"]
+    sheet = conn.execute(
+        "SELECT file_name FROM source_files WHERE listing_id = ? AND file_type = 'mls_sheet'", (listing_id,)
+    ).fetchone()
+    return sheet["file_name"] if sheet else "(no sheet)"
+
+
 def list_files(conn, listing_id, agent):
     """The files on one listing. Checks ownership first."""
     get_listing(conn, listing_id, agent)
