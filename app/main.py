@@ -118,6 +118,16 @@ for field in fact_store.missing_required(conn, choice) if facts else []:
                 st.error(str(err))
 
 if facts:
+    waiting_high = [f for f in facts if f["status"] == "Candidate" and f["confidence"] == "high"]
+    waiting_low = [f for f in facts if f["status"] == "Candidate" and f["confidence"] == "low"]
+    if waiting_high:
+        if st.button(f"Confirm all {len(waiting_high)} high-confidence facts"):
+            fact_store.confirm_high_confidence(conn, choice, agent)
+            fact_store.refresh_listing_status(conn, choice, agent)
+            st.session_state.pop(f"gate1_{choice}", None)  # redraw the table from the saved decisions
+            st.rerun()
+    if waiting_low:
+        st.warning(f"{len(waiting_low)} LOW fact(s) need your own check. Confirm or correct each one below.")
     table = [{
         "fact_id": f["fact_id"],
         "Field": f["field"],

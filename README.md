@@ -131,7 +131,7 @@ The full list is in [`data/synthetic/TEST_CASES.md`](data/synthetic/TEST_CASES.m
 ## Test
 
 ```bash
-pytest --ignore=tests/test_live_extraction.py    # 55 tests, offline, free
+pytest --ignore=tests/test_live_extraction.py    # 56 tests, offline, free
 pytest tests/test_live_extraction.py -v -s       # 3 tests against the real model
 python tools/run_evidence.py --offline           # full evidence run with a stand-in AI, free
 python tools/run_evidence.py                     # full evidence run with the real model

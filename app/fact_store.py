@@ -89,6 +89,23 @@ def confirm_fact(conn, fact_id, agent):
         audit.record(conn, agent, "confirm fact", fact_id, before="Candidate", after=f"Confirmed: {fact['value']}")
 
 
+def confirm_high_confidence(conn, listing_id, agent):
+    """Gate 1 shortcut: confirm every Candidate the code verified on the sheet in one click.
+
+    Low-confidence facts are left as Candidates, so the agent must still check each one (FR-18).
+    Each fact gets its own audit entry, plus one entry for the click. Returns how many were confirmed.
+    """
+    listing_store.get_listing(conn, listing_id, agent)  # owner only (NFR-09)
+    ids = [r["fact_id"] for r in conn.execute(
+        "SELECT fact_id FROM facts WHERE listing_id = ? AND status = 'Candidate' AND confidence = 'high'",
+        (listing_id,))]
+    for fact_id in ids:
+        confirm_fact(conn, fact_id, agent)
+    with conn:
+        audit.record(conn, agent, "confirm all high-confidence facts", listing_id, after=f"{len(ids)} confirmed")
+    return len(ids)
+
+
 def correct_fact(conn, fact_id, agent, new_value):
     """Gate 1: the agent replaces a value. The AI's original reading is kept."""
     new_value = new_value.strip()

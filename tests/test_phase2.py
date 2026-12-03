@@ -235,3 +235,25 @@ def test_listing_address_filled_only_after_gate_1(env):
     assert listing_store.display_name(conn, lid, "Agent A") == "512 Demo Pine Way"
     with pytest.raises(PermissionError):
         listing_store.display_name(conn, lid, "Agent B")
+
+
+# Gate 1 shortcut: one click confirms only the facts the code verified; LOW facts still need the agent (FR-03, FR-18)
+def test_confirm_all_high_confidence_leaves_low_facts(env):
+    conn, _ = env
+    lid = register(env, 5)
+    extractor.extract(conn, lid, "Agent A", reader=fake_reader_for(5))
+    total = len(fact_store.facts_for_review(conn, lid, "Agent A"))
+    confirmed = fact_store.confirm_high_confidence(conn, lid, "Agent A")
+    fact_store.refresh_listing_status(conn, lid, "Agent A")
+    waiting = [f for f in fact_store.facts_for_review(conn, lid, "Agent A") if f["status"] == "Candidate"]
+    assert confirmed == total - 1
+    assert [f["field"] for f in waiting] == ["bedrooms"]
+    assert not fact_store.facts_ready(conn, lid)
+    assert status(conn, lid) == "Facts in review"
+    fact_store.confirm_fact(conn, waiting[0]["fact_id"], "Agent A")
+    fact_store.refresh_listing_status(conn, lid, "Agent A")
+    assert status(conn, lid) == "Marketing in progress"
+    actions = [r["action"] for r in conn.execute("SELECT action FROM audit_log WHERE who = 'Agent A'")]
+    assert actions.count("confirm fact") == total and "confirm all high-confidence facts" in actions
+    with pytest.raises(PermissionError):
+        fact_store.confirm_high_confidence(conn, lid, "Agent B")
