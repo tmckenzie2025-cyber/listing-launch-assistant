@@ -108,7 +108,9 @@ Open `.env` and paste your key after `ANTHROPIC_API_KEY=`. Git ignores `.env`, s
 python -m streamlit run app/main.py
 ```
 
-Run it with the virtual environment active. `python -m streamlit` makes sure the app uses the packages installed in `.venv`, even if another copy of Streamlit is installed on your computer. The app opens in your browser. Its local database and stored files go in `data/lla.db` and `data/store/`, which git ignores. To start fresh, delete both.
+Run it with the virtual environment active. `python -m streamlit` makes sure the app uses the packages installed in `.venv`, even if another copy of Streamlit is installed on your computer. The app opens in your browser.
+
+> **The AI step needs your own Anthropic API key.** Without a key in `.env`, the app opens and accepts uploads, but **Extract facts with AI** stops with an error. Every other part of the project can be checked without a key: the offline tests, the offline evidence run, and the recorded results in [`docs/EVIDENCE.md`](docs/EVIDENCE.md). Its local database and stored files go in `data/lla.db` and `data/store/`, which git ignores. To start fresh, delete both.
 
 ### Demonstration path
 
