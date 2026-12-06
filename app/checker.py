@@ -1,4 +1,4 @@
-"""Rule Checker and Gate 2 (7.2, components 7 and 8).
+"""Rule Checker and Gate 2 (4.1, components 7 and 8).
 
 Every rendered output is checked before the agent sees it at Gate 2.
   Hard checks: a failure Blocks the output, and no one can override it (FR-10).

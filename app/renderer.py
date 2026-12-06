@@ -1,4 +1,4 @@
-"""Graphic Renderer: draws each graphic exactly as its template describes (7.2, component 6).
+"""Graphic Renderer: draws each graphic exactly as its template describes (4.1, component 6).
 
 "AI decides, code draws": in the full design the AI Layout Planner fills the plan.
 In this prototype a fixed template is the plan (design change recorded in the report).
@@ -8,7 +8,7 @@ Controls built in here:
   - agent-only facts are never placed on a graphic or caption (NFR-08)
   - the photo area is only cropped and resized, never drawn on (FR-12, NFR-10)
   - the brokerage name sits next to the agent name (NFR-05)
-  - only approved Brand Kit logos are drawn; a missing logo blocks the output (FR-09, 7.6)
+  - only approved Brand Kit logos are drawn; a missing logo blocks the output (FR-09, 4.5)
 """
 
 import json
@@ -78,7 +78,7 @@ def _photos(conn, listing_id):
 
 
 def photo_problem(photos, template):
-    """A reason this platform cannot be drawn, or None (7.6 photo problem)."""
+    """A reason this platform cannot be drawn, or None (4.5 photo problem)."""
     if len(photos) < MIN_PHOTOS:
         return f"Only {len(photos)} photos; at least {MIN_PHOTOS} are needed."
     with Image.open(photos[0]["stored_path"]) as img:

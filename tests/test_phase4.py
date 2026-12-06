@@ -1,6 +1,6 @@
 """Phase 4 tests: Rule Checker and Gate 2.
 
-Done when (Solution Design Report 8.1, 8.3): all seeded errors are caught and labeled
+Done when (Solution Design Report 5.1, 6.1): all seeded errors are caught and labeled
 hard or soft correctly; hard failures cannot be approved; nothing is downloadable
 until the agent approves it, and the assistant never posts.
 """
@@ -56,7 +56,7 @@ def test_clean_listing_passes_every_check(env):
         assert len(checker.results(conn, o["output_id"])) == len(checker.CHECKS)
 
 
-# 8.3 Seeded errors: each one is caught and labeled hard or soft correctly
+# 6.1 Seeded errors: each one is caught and labeled hard or soft correctly
 SEEDED = [
     ("wrong price", {"caption": "Just listed at $289,900. Listed by Test Agent 1, Example Realty Group."},
      ("price_matches", "hard")),

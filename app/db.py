@@ -1,7 +1,7 @@
 """Database setup: the tables behind Intake, the Listing Store, and the Audit Log.
 
 SQLite is used because it ships with Python and needs no server.
-Design reference: Solution Design Report 7.2 (components) and 7.3 (records).
+Design reference: Solution Design Report 4.1 (components) and 4.2 (records).
 """
 
 import sqlite3
@@ -93,7 +93,7 @@ BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit_log
 BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 
--- Control: a source file record never changes after registration (7.2, Intake).
+-- Control: a source file record never changes after registration (4.1, Intake).
 CREATE TRIGGER IF NOT EXISTS source_files_no_update BEFORE UPDATE ON source_files
 BEGIN SELECT RAISE(ABORT, 'source files are never changed after registration'); END;
 """

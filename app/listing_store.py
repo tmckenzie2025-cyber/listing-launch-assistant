@@ -1,4 +1,4 @@
-"""Listing Store: keeps original files exactly as uploaded (7.2, component 2).
+"""Listing Store: keeps original files exactly as uploaded (4.1, component 2).
 
 Each file gets a fingerprint (SHA-256). If even one pixel of a photo changes,
 the fingerprint changes, so a later check can prove the original is untouched

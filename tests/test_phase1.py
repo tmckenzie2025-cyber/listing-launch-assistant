@@ -1,6 +1,6 @@
 """Phase 1 tests: Intake, Listing Store, Audit Log.
 
-Done when (Solution Design Report 8.1): files are registered with fingerprints,
+Done when (Solution Design Report 5.1): files are registered with fingerprints,
 and every action writes an audit entry. Uses only the synthetic data set.
 """
 

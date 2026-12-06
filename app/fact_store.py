@@ -1,4 +1,4 @@
-"""Fact Store: holds every fact and its status (7.2, component 4).
+"""Fact Store: holds every fact and its status (4.1, component 4).
 
 A fact starts as a Candidate from the AI. Only the agent, at Gate 1, can make it
 Confirmed or Corrected (FR-03, NFR-06). Only Confirmed and Corrected facts are
@@ -28,7 +28,7 @@ def _next_fact_id(conn):
 def add_candidates(conn, listing_id, facts):
     """Save the AI's facts as Candidates.
 
-    Interface contract (7.2): a fact without a source reference is rejected.
+    Interface contract (4.1): a fact without a source reference is rejected.
     A field that already has a fact is skipped, so confirmed work is never overwritten.
     Returns (accepted, rejected) lists.
     """
@@ -125,7 +125,7 @@ def correct_fact(conn, fact_id, agent, new_value):
 
 
 def add_missing_fact(conn, listing_id, agent, field, value):
-    """Gate 1: the agent types in a required fact the sheet did not have (7.6)."""
+    """Gate 1: the agent types in a required fact the sheet did not have (4.5)."""
     value = value.strip()
     if field not in REQUIRED or not value:
         raise ValueError("Only a missing required fact with a value can be added.")
@@ -171,7 +171,7 @@ def refresh_listing_status(conn, listing_id, who):
     """After Gate 1 decisions: Blocked if a required fact is missing,
     Marketing in progress once every fact is decided, otherwise Facts in review."""
     with conn:
-        # The listing's address and MLS number come only from usable facts (7.3)
+        # The listing's address and MLS number come only from usable facts (4.2)
         usable = {f["field"]: f["value"] for f in usable_facts(conn, listing_id)}
         conn.execute("UPDATE listings SET address = ?, mls_number = ? WHERE listing_id = ?",
                      (usable.get("address"), usable.get("mls_number"), listing_id))

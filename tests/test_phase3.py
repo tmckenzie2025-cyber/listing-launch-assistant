@@ -1,6 +1,6 @@
 """Phase 3 tests: Graphic Renderer with fixed templates.
 
-Done when (Solution Design Report 8.1): Facebook and Instagram graphics are drawn
+Done when (Solution Design Report 5.1): Facebook and Instagram graphics are drawn
 with original photos and approved logos.
 """
 
@@ -108,7 +108,7 @@ def test_corrected_value_is_used(env):
     assert "$379,900" in caption and "$389,900" not in caption
 
 
-# 7.6 photo problem: sheet 9 has two small photos, so both platforms are Blocked
+# 4.5 photo problem: sheet 9 has two small photos, so both platforms are Blocked
 def test_too_few_small_photos_block_both_platforms(env):
     conn, store = env
     lid = ready_listing(env, 9)
@@ -118,7 +118,7 @@ def test_too_few_small_photos_block_both_platforms(env):
     assert all(o["rendered_path"] is None and "photos" in o["block_reason"] for o in outs)
 
 
-# FR-09, 7.6: only approved logos are used; a missing approved logo blocks, no substitute
+# FR-09, 4.5: only approved logos are used; a missing approved logo blocks, no substitute
 def test_unapproved_logo_is_never_offered(env):
     _, logos = renderer.approved_logos()
     assert [item_id for item_id, _ in logos] == ["BK-01", "BK-02"]

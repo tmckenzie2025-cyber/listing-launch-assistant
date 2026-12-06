@@ -1,6 +1,6 @@
 """Phase 2 tests: Fact Extractor, Fact Store, and Gate 1.
 
-Done when (Solution Design Report 8.1): facts arrive as candidates with MLS field
+Done when (Solution Design Report 5.1): facts arrive as candidates with MLS field
 references and become usable only after confirmation.
 
 These tests use a stand-in for the AI, so they are free and give the same result
@@ -187,7 +187,7 @@ def test_ai_failure_retries_once_and_keeps_confirmed_work(env):
     assert kept["status"] == "Confirmed"
 
 
-# 10 forced failures in a row: confirmed facts are never lost (8.3 AI failure test)
+# 10 forced failures in a row: confirmed facts are never lost (6.1 AI failure test)
 def test_ten_forced_failures_lose_nothing(env):
     conn, _ = env
     lid = register(env, 1)
@@ -219,7 +219,7 @@ def test_model_setting_is_read_when_used(monkeypatch):
     assert extractor.current_model() == extractor.DEFAULT_MODEL
 
 
-# 7.3: the listing's address and MLS number come from confirmed facts, not from the AI's candidates
+# 4.2: the listing's address and MLS number come from confirmed facts, not from the AI's candidates
 def test_listing_address_filled_only_after_gate_1(env):
     conn, _ = env
     lid = register(env, 5)

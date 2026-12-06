@@ -7,7 +7,7 @@
 - **How the agent was simulated:** every candidate fact was confirmed as read; missing required facts were not added
 - **Reproduce:** `python tools/run_evidence.py` (live) or `python tools/run_evidence.py --offline`
 
-## Summary (Solution Design Report 8.3)
+## Summary (Solution Design Report 6.1)
 
 | Test | Pass condition | Observed | Result |
 |---|---|---|---|

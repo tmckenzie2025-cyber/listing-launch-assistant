@@ -1,4 +1,4 @@
-"""Intake: registers a listing and its files (7.2, component 1).
+"""Intake: registers a listing and its files (4.1, component 1).
 
 Input: one MLS sheet, the listing photos, and the go-live date (FR-01, FR-05).
 Every input is checked first, so a bad upload saves nothing at all.
@@ -59,7 +59,7 @@ def register_listing(conn, store_dir, agent, go_live, sheet, photos):
     _check_inputs(agent, go_live, sheet, photos)
 
     # A file that does not start like a PDF can't be read later, so the listing
-    # is still registered but goes to Needs attention (7.2 interface contract).
+    # is still registered but goes to Needs attention (4.1 interface contract).
     status = "Uploaded" if sheet[1].startswith(b"%PDF") else "Needs attention"
 
     with conn:  # all of this is saved together, or none of it is

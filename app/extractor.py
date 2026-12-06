@@ -1,4 +1,4 @@
-"""Fact Extractor (AI): reads the MLS sheet and proposes facts (7.2, component 3).
+"""Fact Extractor (AI): reads the MLS sheet and proposes facts (4.1, component 3).
 
 The AI only proposes. Code then checks every proposal against the sheet's own text:
   - a fact whose source label is not on the sheet is rejected (traceability, FR-08)
@@ -150,7 +150,7 @@ def extract(conn, listing_id, agent, reader=anthropic_reader):
         pdf_bytes = f.read()
     text = sheet_text(pdf_bytes)
 
-    if not text.strip():  # unreadable sheet (7.6): nothing is extracted
+    if not text.strip():  # unreadable sheet (4.5): nothing is extracted
         with conn:
             fact_store.set_status(conn, listing_id, "Fact Extractor", "Needs attention")
             audit.record(conn, "Fact Extractor", "extract facts", listing_id, after="no text found on sheet")

@@ -1,4 +1,4 @@
-"""Evidence run: every synthetic sheet through the full pipeline, plus the 8.3 tests.
+"""Evidence run: every synthetic sheet through the full pipeline, plus the 6.1 tests.
 
 Run from the repo root:
     python tools/run_evidence.py            # real AI for extraction (needs ANTHROPIC_API_KEY in .env)
@@ -122,7 +122,7 @@ def run_sheet(conn, store, n, reader):
     return r
 
 
-# --- Part 2: the 8.3 tests -----------------------------------------------------------
+# --- Part 2: the 6.1 tests -----------------------------------------------------------
 
 def traceability(conn, sheets):
     """Every fact used on an output points to a label that is really on its sheet."""
@@ -231,7 +231,7 @@ def write_report(mode, sheets, trace, seeds, failures):
         "- **How the agent was simulated:** every candidate fact was confirmed as read; missing required facts were not added",
         "- **Reproduce:** `python tools/run_evidence.py` (live) or `python tools/run_evidence.py --offline`",
         "",
-        "## Summary (Solution Design Report 8.3)",
+        "## Summary (Solution Design Report 6.1)",
         "",
         "| Test | Pass condition | Observed | Result |",
         "|---|---|---|---|",
@@ -328,7 +328,7 @@ def main():
         print(f"sheet {n:02d} ...", end=" ", flush=True)
         sheets[n] = run_sheet(conn, store, n, reader)
         print(mark(sheets[n]["ok"]))
-    print("8.3 tests ...", flush=True)
+    print("6.1 tests ...", flush=True)
     trace = traceability(conn, sheets)
     seeds = seeded_errors(conn, store)
     failures = forced_failures(conn, store)

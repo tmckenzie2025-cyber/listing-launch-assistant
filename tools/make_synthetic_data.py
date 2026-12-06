@@ -1,7 +1,7 @@
 """Generate the synthetic test set for the Listing Launch Assistant (Phase 0).
 
 Every value in this file is made up. No real addresses, agents, clients,
-MLS sheets, or brokerage logos are used (Solution Design Report, 8.4).
+MLS sheets, or brokerage logos are used (Solution Design Report, 6.2).
 
 Run from the repo root:
     python tools/make_synthetic_data.py
